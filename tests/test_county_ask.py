@@ -140,6 +140,17 @@ class RealQuestions(unittest.TestCase):
         self.assertTrue(self.text("How many homes are in Prince George's County in total?").startswith("Affordable homes stated across"))
         self.assertIn("Alpha Place", self.text("How many homes are in Alpha Place?"))
 
+    def test_agreements_with_no_stated_term(self):
+        board = {"deals": self.board["deals"] + [_row(3, "Gamma Court", 20, ALL, None)]}
+        ask.CACHE.clear()
+        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": ""}):
+            res = county_ask.answer("Which deals have no stated end date?", board=board)
+        self.assertEqual(res["mode"], "computed")
+        self.assertIn("state no term: 1 of 3: Gamma Court. The other 2 state one.", res["sentences"][0]["text"])
+        self.assertIn("Every agreement read states a term: 2 of 2", self.text("Are there any agreements without a term?"))
+        # A remedy question that mentions a term is not this question.
+        self.assertNotIn("state no term", self.text("What happens if the owner does not keep the homes for the term?"))
+
     def test_plain_definitions(self):
         res = self.ask("what does PILOT mean")
         self.assertIn("payment in lieu of taxes", res["sentences"][0]["text"])

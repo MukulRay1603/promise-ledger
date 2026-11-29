@@ -1,6 +1,6 @@
 # Automated accessibility results
 
-axe-core 4.10.3, WCAG 2.0/2.1 A and AA rules, run 2026-11-22 in Chrome by `tools/a11y/check.mjs`.
+axe-core 4.10.3, WCAG 2.0/2.1 A and AA rules, run 2026-11-29 in Chrome by `tools/a11y/check.mjs`.
 12 views × 2 sizes (1280 px, 375 px) × 2 themes = 48 page checks, with reduced motion on.
 
 **48 of 48 page checks have no violations.**
