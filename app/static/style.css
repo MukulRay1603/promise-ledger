@@ -2538,3 +2538,52 @@ html.text-large { font-size: clamp(112.5%, calc((100% + (100vw - 1440px) * .004)
 /* While a modal dialog is open the page behind it cannot scroll (Space, arrows, Page Down, the wheel). The gutter
    stays so nothing shifts sideways. .modal-lock is the same for browsers without :has(). */
 html:has(dialog:modal), html.modal-lock { overflow: hidden; scrollbar-gutter: stable; }
+
+/* ---------- Phones: compact layouts (layout only; colours unchanged) ---------- */
+@media (max-width: 720px) {
+  /* Claims: one compact card per quote. Term and stage share the top row, then the quote, then source, wording and
+     review on short rows, so a deal's claims are about half as long as stacked label/value rows. */
+  .claims-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .625rem .75rem; align-items: start; padding: 1.125rem 0; }
+  .claims-table tbody th { grid-column: 1; grid-row: 1; align-self: center; padding: 0; font-size: 1.0625rem; }
+  .claims-table td { padding: 0; }
+  .claims-table td[data-label="Stage"] { grid-column: 2; grid-row: 1; width: auto; }
+  .claims-table td[data-label="Exact quote"], .claims-table td[data-label="Source"],
+  .claims-table td[data-label="Wording"], .claims-table td[data-label="Review"] { grid-column: 1 / -1; }
+  .claims-table td[data-label="Stage"]::before, .claims-table td[data-label="Exact quote"]::before,
+  .claims-table td[data-label="Source"]::before, .claims-table td[data-label="Review"]::before { content: none; }
+  .claims-table td[data-label="Wording"] { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; }
+  .claims-table td[data-label="Wording"]::before { display: inline; font-size: .8125rem; }
+  .claims-table .source-cell { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .5rem; min-width: 0; }
+  .claims-table .source-line { flex: 1 1 100%; font-size: .875rem; color: var(--ink-2); }
+  .claims-table .source-cell .btn { margin-left: auto; }
+  .claims-table .decision-cell { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .75rem; min-width: 0;
+    padding-top: .625rem; border-top: 1px dashed var(--border); }
+  .claims-table .decide-btn { margin-left: auto; }
+
+  /* County table: facts side by side instead of one per line. */
+  .county-table.stack tr { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .5rem .75rem; }
+  .county-table.stack tbody tr > th, .county-table.stack td[data-label="Income limits"] { grid-column: 1 / -1; }
+  .county-table.stack td[data-label="Council action"], .county-table.stack td[data-label="Affordable homes"],
+  .county-table.stack td[data-label="Longest stated term"] { grid-column: span 2; }
+  .county-table.stack td[data-label="Income limits"] { order: 1; }
+  .county-table.stack .ob-cell { grid-column: span 3; margin-right: 0; order: 2; }
+  .county-table.stack th, .county-table.stack td { padding: 0; min-width: 0; }
+  .county-table.stack td .deal-city, .county-table.stack .ca-date { white-space: normal; }
+
+  /* Deal actions: a tidy two-column grid, the tour on its own row. */
+  #deal-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  #deal-actions .btn { width: 100%; justify-content: center; }
+  #deal-actions .tour-start, #deal-actions #share-btn { grid-column: 1 / -1; }
+  #deal-actions .tour-start { order: 9; }
+
+  /* Menu: dims the page under it, and Ask the county is a full-width button. */
+  .mobile-menu:not([hidden]) { box-shadow: 0 0 0 100vmax rgb(2 6 23 / .55); clip-path: inset(0 0 -100vmax 0); }
+  .cc-on .mm-ask { justify-self: stretch; justify-content: center; min-height: 3rem; margin-top: .25rem; }
+
+  /* The floating Ask button never covers the last lines of a page. */
+  .cc-on .site-footer { padding-bottom: 5.5rem; }
+}
+@media (max-width: 560px) {
+  /* Chat: a full-screen sheet on phones, so the page header never peeks out above it. */
+  .cc-panel, .cc-panel.cc-wide { inset: 0; width: 100vw; height: 100dvh; border: 0; border-radius: 0; padding-bottom: env(safe-area-inset-bottom); }
+}

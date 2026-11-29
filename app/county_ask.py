@@ -311,6 +311,22 @@ def _term_window(question: str, board: dict) -> dict | None:
     return _line(head + f"none of {len(read)}.{soonest}")
 
 
+_ASKS_NO_TERM = re.compile(r"\b(which|what|list|how many|any)\b[^?]*\b(no|without|missing|lack\w*|unstated)\b[^?]*"
+                           r"\b(end(?:s|ing)?(?: dates?)?|terms?|expir\w*|duration|deadlines?)\b", re.I)
+
+
+def _no_term(question: str, board: dict) -> dict | None:
+    """'Which deals have no stated end date?': the agreements whose records state no term, counted by code."""
+    if not _ASKS_NO_TERM.search(question):
+        return None
+    read = [r for r in board["deals"] if r.get("records_read")]
+    none = [r for r in read if not r.get("term_end")]
+    if not none:
+        return _line(f"Every agreement read states a term: {len(read)} of {len(read)}.")
+    return _line(f"Agreements whose records state no term: {len(none)} of {len(read)}: "
+                 + "; ".join(r["name"] for r in none) + f". The other {len(read) - len(none)} state one.")
+
+
 _ASKS_RANK = re.compile(r"\b(most|largest|biggest|fewest|least|smallest)\b[^?]*\b(homes?|units?)\b"
                         r"|\b(homes?|units?)\b[^?]*\b(most|largest|biggest|fewest|least|smallest)\b", re.I)
 
@@ -526,7 +542,7 @@ def _answer(question: str, audience: ask.Audience = "staff", board: dict | None 
                   "notice": f"None of the {n} county agreements read is named “{unknown}”. The County page lists them all; "
                             "the largest are below."}
         return result | _recommend("", result, board, agreements)
-    special = None if named else (_term_window(question, board) or _homes_rank(question, board) or _by_city(question, board))
+    special = None if named else (_no_term(question, board) or _term_window(question, board) or _homes_rank(question, board) or _by_city(question, board))
     group = [] if named or special or definition or _OPEN.search(question) else _group(question, board, agreements)
     computed = [definition] if definition else [special] if special else group or _computed(question, named, agreements, summaries)
     if definition:
