@@ -1529,7 +1529,7 @@ textarea { font-family: var(--serif); font-size: 1.0625rem; }
 .scene-facts a { color: var(--primary-ink); font-weight: 600; }
 /* Narrow screens: the number and its meaning come first, then a smaller building, then the stages. */
 @media (max-width: 760px) {
-  .promise-scene { grid-template-columns: 1fr; gap: .75rem; padding: 1.25rem 1rem; }
+  .promise-scene { grid-template-columns: minmax(0, 1fr); gap: .75rem; padding: 1.25rem 1rem; }
   .scene-text { display: contents; }
   .scene-text .kicker { order: 1; margin: 0; }
   .scene-title { order: 2; margin: 0; }
@@ -2586,4 +2586,25 @@ html:has(dialog:modal), html.modal-lock { overflow: hidden; scrollbar-gutter: st
 @media (max-width: 560px) {
   /* Chat: a full-screen sheet on phones, so the page header never peeks out above it. */
   .cc-panel, .cc-panel.cc-wide { inset: 0; width: 100vw; height: 100dvh; border: 0; border-radius: 0; padding-bottom: env(safe-area-inset-bottom); }
+}
+/* Small phones and larger text: nothing is cut at the card edge. */
+@media (max-width: 420px) {
+  .kpi { min-width: 0; }
+  .kpi-value { font-size: min(1.375rem, 6vw); }
+  .county-table.stack .ob-dot { flex: none; }
+  .county-table.stack .ob-cell { flex-wrap: wrap; }
+}
+/* Form controls: the text-field rule above must not stretch radio buttons into tall ovals, and the role picker
+   matches the text fields. */
+input[type="radio"]:not([type="checkbox"]):not([type="file"]) { width: 1rem; height: 1rem; min-height: 0; margin: 0; padding: 0; flex: none; border: 0; accent-color: var(--primary); }
+select { min-height: 2.75rem; padding: .5rem .75rem; border: 1px solid var(--control); border-radius: var(--r-sm); background-color: var(--surface); color: var(--ink); max-width: 100%; }
+#t-role { width: 100%; min-width: 0; }
+fieldset { min-width: 0; }
+.seg label { white-space: nowrap; }
+.seg.stacked label { white-space: normal; }
+@media (max-width: 720px) {
+  /* A 1-to-5 scale stays on one row. */
+  .seg.scale { flex-wrap: nowrap; }
+  .seg.scale label { flex: 1 1 0; min-width: 0; padding-left: 0; padding-right: 0; }
+  .scale-ends { max-width: none; }
 }
