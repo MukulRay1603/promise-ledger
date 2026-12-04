@@ -399,7 +399,7 @@ let videosSetUp = false;
 const viewer = { list: [], index: 0, root: "/static/media/", cross: false, opener: null };
 const clock = (secs) => secs ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}` : "";
 // The overview video: a still until pressed, so YouTube loads only on request (privacy-enhanced domain).
-const OVERVIEW_VIDEO = "M-TqO67dNDM";  // The jam video (Nov 27). The Nov 8 overview is private on YouTube.
+const OVERVIEW_VIDEO = "3b3ajUkLolA";  // The county video, updated Dec 4 for 1.3.0. Earlier uploads are private on YouTube.
 const OVERVIEW_EMBED = `https://www.youtube-nocookie.com/embed/${OVERVIEW_VIDEO}?autoplay=1&rel=0`;
 function setupOverview() {
   const play = byId("overview-play");

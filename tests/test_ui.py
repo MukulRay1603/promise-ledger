@@ -190,9 +190,10 @@ class Rules(unittest.TestCase):
         # The overview loads from YouTube's privacy-enhanced domain only after a press.
         js = self.js["app.js"]
         self.assertIn("https://www.youtube-nocookie.com/embed/${OVERVIEW_VIDEO}", js)
-        # The Nov 8 overview is private on YouTube; the player must not point at it.
+        # Earlier uploads (Nov 8, Nov 27) are private on YouTube; the player must not point at them.
         self.assertNotIn("aD03n_4KfFc", js)
-        self.assertIn('OVERVIEW_VIDEO = "M-TqO67dNDM"', js)
+        self.assertNotIn("M-TqO67dNDM", js + (STATIC / "index.html").read_text(encoding="utf-8"))
+        self.assertIn('OVERVIEW_VIDEO = "3b3ajUkLolA"', js)
         self.assertIn('play.addEventListener("click"', js)
         self.assertTrue((STATIC / "media" / "overview.jpg").exists())
 
