@@ -159,32 +159,14 @@ def _count(n: int, one: str, many: str) -> str:
     return f"{n} {one if n == 1 else many}"
 
 
-def _homes(claim: dict) -> tuple[int | None, int | None]:
-    """Home count and total from a claim's checked numbers, or (None, None)."""
-    if claim.get("homes"):
-        return claim["homes"].get("count"), claim["homes"].get("of")
-    if claim.get("math"):
-        return claim["math"]["equals"], claim["math"]["of"]
-    # Code-read claims with no parsed count still carry their value, e.g. "100 homes": the deal page's picture reads
-    # the same number, so the summary and the picture never disagree.
-    m = _VALUE_HOMES.match(str(claim.get("value") or "").strip())
-    if m:
-        return int(m.group(1).replace(",", "")), None
-    return None, None
-
-
-_VALUE_HOMES = re.compile(r"^(\d[\d,]*)\s+(?:affordable\s+)?(?:homes?|units?)$", re.I)
-
-
 def build_summary(claims: list[dict], terms: list[dict], stages: list[dict], packet: dict) -> dict:
     """The at-a-glance numbers and sentences. Every figure is counted from the records."""
-    units = _ordered([c for c in claims if c["topic"] == "units"])
-    counted = [c for c in units if _homes(c)[0] is not None]
-    # The home count comes from the furthest-along record that states one; the latest wins a tie.
-    lead = max(counted, key=lambda c: (STATUSES.index(c["status"]), c["date"]), default=None)
-    totals = [_homes(c)[1] for c in units if _homes(c)[1] is not None]
-    homes = _homes(lead)[0] if lead else None
-    total = max(totals) if totals else None
+    from app import homes as homes_rule  # imported here: app.homes reads STATUSES from this module
+
+    # One rule for the deal page and the County board (app/homes.py): only counts the record says are affordable,
+    # from the furthest-along record that states one, and any earlier record that states a different count.
+    count = homes_rule.affordable_count(claims)
+    homes, total = count["count"], count["of"]
 
     furthest = max((STATUSES.index(c["status"]) for c in claims), default=None)
     furthest_status = STATUSES[furthest] if furthest is not None else None
@@ -203,10 +185,14 @@ def build_summary(claims: list[dict], terms: list[dict], stages: list[dict], pac
 
     sentences = []
     if homes is not None:
-        sentences.append(f"{homes} of {total} homes described as affordable." if total
-                         else f"{homes} homes described as affordable.")
+        stated = f"{'Over ' if count['approx'] else ''}{homes}"
+        sentences.append(f"{stated} of {total} homes described as affordable." if total
+                         else f"{stated} homes described as affordable.")
+        if count["differs"]:
+            sentences.append("Records differ: an earlier record states "
+                             + " or ".join(str(d["count"]) for d in count["differs"]) + ".")
     if not signers:
-        sentences.append("No signed record located.")
+        sentences.append("No agreement signed by the parties located.")
     elif city_signed:
         sentences.append(f"Signed by {', '.join(signers)}.")
     elif signers == [developer]:
@@ -219,7 +205,9 @@ def build_summary(claims: list[dict], terms: list[dict], stages: list[dict], pac
     return {
         "homes_described": homes,
         "homes_total": total,
-        "homes_claim_id": lead["id"] if lead else None,
+        "homes_claim_id": count["claim_id"],
+        "homes_approx": count["approx"],
+        "homes_differs": count["differs"],
         "furthest_status": furthest_status,
         "furthest_label": STAGE_LABELS[furthest_status] if furthest_status else NOT_LOCATED,
         "stages_total": len(stages),

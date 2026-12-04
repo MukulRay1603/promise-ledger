@@ -15,6 +15,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from app import guard, ledger, pipeline, vision
+from app import homes as homes_rule
 from app.storage import Storage, get_store
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -189,69 +190,10 @@ def _ami_limits(quote: str) -> set[int]:
             if 10 <= int(m.group(1)) <= 150 and not _DESCRIPTIVE_AMI.search(quote[max(0, m.start() - 70):m.start()])}
 
 
-_APPROX_COUNT = re.compile(r"\b(?:over|more than|at least|approximately|about|nearly|roughly|up to)\s+$", re.I)
-
-
-# A count is taken as affordable homes only when the number sits right next to words that say so. In real county
-# records one sentence often holds several counts ("Of the 158 units, 128 will be income-restricted, and 30 units
-# will be market-rate"; "16 units will be designated for residents with mobility impairments"), so a looser reading
-# picks the wrong one. Numbers may be written "thirty six (36)"; the digits are used.
-# Most specific first: a count of the restricted homes out of a stated total ("57 of the 94 units", "restrict rents
-# for fifty seven (57) of the units", "affordable housing for fifty seven (57) low-income households").
-_RESTRICTED_COUNT = [
-    re.compile(r"(\d[\d,]*)\)?\s+of\s+the\s+(?:[\w-]+\s+){0,3}?\(?\d[\d,]*\)?\s+(?:[\w-]+\s+)?units?\b", re.I),
-    re.compile(r"affordable housing for\s+(?:[\w-]+\s+){0,3}?\(?(\d[\d,]*)\)?\s+(?:low|moderate|income|households|units|famil)", re.I),
-    re.compile(r"restrict\s+(?:rents?|rent levels)\s+for\s+(?:[\w-]+\s+){0,3}?\(?(\d[\d,]*)\)?\s+(?:of|units|homes)", re.I),
-    re.compile(r"(\d[\d,]*)\)?\s+(?:units?|homes?|apartments?)\s+(?:will|shall|are|to)\s+(?:be\s+)?"
-               r"(?:income[- ]restricted|set[- ]aside|rent[- ]restricted|reserved for (?:families|households))\b", re.I),
-]
-_AFFORDABLE_COUNT = [
-    re.compile(r"(\d[\d,]*)\)?\s+(?:new\s+)?(?:affordable|income[- ]restricted|rent[- ]restricted)\b", re.I),
-    re.compile(r"(\d[\d,]*)\)?[- ]unit\s+(?:affordable|income[- ]restricted)", re.I),
-    re.compile(r"(\d[\d,]*)\)?\s+(?:units?|homes?|apartments?)\s+(?:will|shall|are|to)\s+(?:be\s+)?"
-               r"(?:income[- ]restricted|affordable|set[- ]aside|rent[- ]restricted)\b", re.I),
-    re.compile(r"(\d[\d,]*)\)?\s+(?:units?|homes?)\s+(?:at|for households (?:earning|at))\s+(?:or below\s+)?\d{2}\s*(?:%|percent)", re.I),
-]
-
-
-_ACCESSIBLE = re.compile(r"mobility|sensory|hearing|visual|vision|disabilit|impair|accessib|wheelchair", re.I)
-
-
 def affordable_homes(claims: list[dict]) -> tuple[int | None, str | None]:
-    """The count of affordable homes the records state outright, and that claim's id.
-
-    The largest count that council records state as restricted or affordable ("57 of the 94 units", "a 245-unit
-    affordable community"). Counts of accessible units ("9 units will be set aside for residents with mobility
-    impairments") are not affordability counts and are skipped. A developer's slide is used only when no council
-    record states a count: slides also list the developer's other projects.
-    """
-    def best_in(keep) -> tuple[int, str] | None:
-        best = None
-        for c in claims:
-            if c["topic"] not in ("units", "income_basis") or not keep(c):
-                continue
-            for pattern in (*_RESTRICTED_COUNT, *_AFFORDABLE_COUNT):
-                for m in pattern.finditer(c["quote"]):
-                    if _ACCESSIBLE.search(c["quote"][m.end():m.end() + 90]):
-                        continue
-                    n = int(m.group(1).replace(",", ""))
-                    if 0 < n < 5000 and (best is None or n > best[0]):
-                        best = (n, c["id"])
-        return best
-
-    slide = lambda c: "presentation" in (c.get("document_type") or "").lower()  # noqa: E731
-    return best_in(lambda c: not slide(c)) or best_in(slide) or (None, None)
-
-
-def _homes(claims: list[dict]) -> tuple[int | None, int | None]:
-    """Affordable homes and total homes from the furthest-stage claim that states a count."""
-    order = {s: i for i, s in enumerate(ledger.STATUSES)}
-    counted = [c for c in claims if c["topic"] == "units" and (c.get("homes") or {}).get("count")]
-    if not counted:
-        return None, None
-    best = max(counted, key=lambda c: (order.get(c.get("status"), 0), c.get("date") or ""))
-    total = max((c["homes"].get("of") or 0 for c in counted), default=0) or None
-    return best["homes"]["count"], total
+    """The count of affordable homes the records state, and that claim's id (rule in app/homes.py)."""
+    found = homes_rule.affordable_count(claims)
+    return found["count"], found["claim_id"]
 
 
 def _county_json(name: str):
@@ -282,8 +224,8 @@ def county_board(store: Storage | None = None, today: date | None = None) -> dic
         claims = [c for d in done for c in d.get("claims") or []]
         review = build_deal_review(deal, docs)
         located = {t["key"]: bool(t.get("located")) for t in review["terms"]}
-        _, total = _homes(claims)
-        homes, homes_claim = affordable_homes(claims)
+        count = homes_rule.affordable_count(claims)
+        homes, homes_claim, total = count["count"], count["claim_id"], count["of"]
         end = term_end(claims, done)
         source = deal.get("source") or {}
         # Council files hold the approved agreement, rarely the executed copy, so a signed end date is often missing.
@@ -312,8 +254,6 @@ def county_board(store: Storage | None = None, today: date | None = None) -> dic
             # seniors earning seventy percent (70%) or below of the Area Median Income"). Only that sentence is used:
             # other unit quotes (developer slides) can list a different phase's tiers.
             tiers = sorted(_ami_limits(homes_quote))
-        at = re.search(rf"\b{homes:,}\b|\b{homes}\b", homes_quote) if homes else None
-        homes_approx = bool(at and _APPROX_COUNT.search(homes_quote[max(0, at.start() - 20):at.start()]))
         income = ", ".join(f"{t}%" for t in tiers) + " of area median income" if tiers else None
         rows.append({
             "id": deal["id"], "name": deal["name"], "file": source.get("file"), "council_status": source.get("status"),
@@ -325,7 +265,9 @@ def county_board(store: Storage | None = None, today: date | None = None) -> dic
             "location": ({k: places[deal["id"]].get(k) for k in ("address", "city", "lat", "lon", "approx", "geocoder")}
                          | {"record": places[deal["id"]]["source"].get("record"), "page": places[deal["id"]]["source"].get("page")})
             if deal["id"] in places else None,
-            "homes": homes, "homes_approx": homes_approx, "homes_claim_id": homes_claim, "total_homes": total,
+            "homes": homes, "homes_approx": count["approx"], "homes_claim_id": homes_claim, "total_homes": total,
+            # An earlier record that states a different count, so a person can check both (nothing is averaged).
+            "homes_differs": count["differs"],
             "income_limit": income,
             "term_end": end["date"].isoformat() if end and end.get("date") else (estimate or {}).get("date"),
             "term_end_estimated": bool(estimate),
@@ -520,7 +462,7 @@ def _stage_notes(claims: list[dict], docs: list[dict]) -> dict:
         "proposed": "Described as an idea, a plan or an understanding." if by["proposed"] else "No proposal records located.",
         "supported": "Recommended by staff or backed by a recorded Council action. Support is not a signed term."
                      if by["supported"] else "No minutes or resolution with a recorded action located.",
-        "signed": f"Signed by {', '.join(signers)}." if signers else "No signed record located.",
+        "signed": f"Signed by {', '.join(signers)}." if signers else "No agreement signed by the parties located.",
         "delivered": "Certificate or occupancy record located (as stated in the record)." if by["delivered"]
                      else "No record located that homes were built, leased or checked.",
     }
