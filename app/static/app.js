@@ -399,7 +399,8 @@ let videosSetUp = false;
 const viewer = { list: [], index: 0, root: "/static/media/", cross: false, opener: null };
 const clock = (secs) => secs ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}` : "";
 // The overview video: a still until pressed, so YouTube loads only on request (privacy-enhanced domain).
-const OVERVIEW_EMBED = "https://www.youtube-nocookie.com/embed/aD03n_4KfFc?autoplay=1&rel=0";
+const OVERVIEW_VIDEO = "M-TqO67dNDM";  // The jam video (Nov 27). The Nov 8 overview is private on YouTube.
+const OVERVIEW_EMBED = `https://www.youtube-nocookie.com/embed/${OVERVIEW_VIDEO}?autoplay=1&rel=0`;
 function setupOverview() {
   const play = byId("overview-play");
   if (!play || play.dataset.ready) return;
@@ -410,7 +411,7 @@ function setupOverview() {
     byId("overview-frame").replaceChildren(frame);
     // Some networks and embedded browsers block YouTube players; the same video is one click away on YouTube.
     byId("overview-frame").after(el("p", { class: "overview-alt" }, "Not playing? ",
-      el("a", { href: "https://www.youtube.com/watch?v=aD03n_4KfFc", target: "_blank", rel: "noopener" }, "Watch it on YouTube",
+      el("a", { href: `https://www.youtube.com/watch?v=${OVERVIEW_VIDEO}`, target: "_blank", rel: "noopener" }, "Watch it on YouTube",
         el("span", { class: "visually-hidden" }, " (opens in a new tab)"))));
     frame.focus();
   });
