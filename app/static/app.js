@@ -1233,7 +1233,10 @@ async function renderCounty() {
               el("span", { class: "ca-status" }, r.council_status || "—"), r.passed ? el("span", { class: "ca-date" }, formatDate(r.passed)) : null,
               r.source_url ? el("a", { class: "reminder-source", href: r.source_url, target: "_blank", rel: "noopener" }, "Council record", el("span", { class: "visually-hidden" }, ` for ${r.name} (opens in a new tab)`)) : null),
             el("td", { "data-label": "Affordable homes", class: "num" }, r.homes
-              ? [el("span", { title: r.homes_approx ? "The record says over this number" : null }, `${r.homes}${r.homes_approx ? "+" : ""}`), r.homes_claim_id ? el("a", { class: "reminder-source", href: sourceHref(r.id, r.homes_claim_id) }, "Quote", el("span", { class: "visually-hidden" }, ` for ${r.name} homes`)) : null]
+              ? [el("span", { title: r.homes_approx ? "The record says over this number" : null }, `${r.homes}${r.homes_approx ? "+" : ""}`), r.homes_claim_id ? el("a", { class: "reminder-source", href: sourceHref(r.id, r.homes_claim_id) }, "Quote", el("span", { class: "visually-hidden" }, ` for ${r.name} homes`)) : null,
+                ...(r.homes_differs || []).map((d) => el("a", { class: "tag tag-differs", href: sourceHref(r.id, d.claim_id),
+                  title: `An earlier record (${d.stage}) states ${d.count}. Both are shown so a person can check them.` },
+                  `Records differ: ${d.count}`))]
               : el("span", { class: "cell-muted" }, "—")),
             el("td", { "data-label": "Income limits" }, r.income_limit || el("span", { class: "cell-muted" }, "—")),
             el("td", { "data-label": "Longest stated term" }, r.term_end
@@ -1617,7 +1620,11 @@ function renderSummary() {
   const dots = (count, total) => el("span", { class: "kpi-mini", "aria-hidden": "true" }, Array.from({ length: total || 0 }, (_, i) => el("span", { class: i < count ? "on" : null })));
   const share = s.homes_total && s.homes_described ? el("span", { class: "kpi-mini frac", "aria-hidden": "true", style: `--f:${s.homes_described / s.homes_total}` }, el("span")) : null;
   const kpis = [
-    ["Homes described as affordable", s.homes_described ?? "None", s.homes_total ? `of ${s.homes_total} homes` : "homes", false, share],
+    // "over 100" keeps its "over", and an earlier record with a different count is flagged, never hidden.
+    ["Homes described as affordable", s.homes_described ?? "None",
+      [s.homes_approx ? "or more (the record says over)" : s.homes_total ? `of ${s.homes_total} homes` : "homes",
+        s.homes_differs?.length ? ` · records differ (${s.homes_differs.map((d) => d.count).join(", ")})` : ""].join(""),
+      Boolean(s.homes_differs?.length), share],
     // A letter only the developer signed is not a signed agreement: say so and mark it amber.
     s.furthest_status === "signed" && s.signed_by_developer_only
       ? ["Furthest stage (any term)", "Signed", `by the developer only · stage ${stageIndex} of ${s.stages_total}`, true, dots(stageIndex, s.stages_total)]

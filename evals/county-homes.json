@@ -1,0 +1,183 @@
+{
+ "about": "Affordable-home counts for the 21 Prince George's County PILOT agreements, checked by a person against each agreement's own records (the adopted resolution first) on Dec 4, 2026. Written before the counting code was re-implemented; tests/test_homes.py checks the code against it.",
+ "total": {
+  "homes": 2888,
+  "agreements_with_a_count": 20
+ },
+ "agreements": [
+  {
+   "id": "herman-apartments-cr-042-2026",
+   "affordable": 145,
+   "of": null,
+   "over": false,
+   "earlier_records_state": [],
+   "note": ""
+  },
+  {
+   "id": "holly-place-cr-044-2026",
+   "affordable": 72,
+   "of": null,
+   "over": false,
+   "earlier_records_state": [],
+   "note": ""
+  },
+  {
+   "id": "fort-washington-by-vintage-cr-118-2025",
+   "affordable": 304,
+   "of": null,
+   "over": false,
+   "earlier_records_state": [],
+   "note": "The 16 units for residents with mobility impairments are not an affordability count."
+  },
+  {
+   "id": "flats-at-glenridge-station-cr-117-2025",
+   "affordable": 245,
+   "of": null,
+   "over": false,
+   "earlier_records_state": [],
+   "note": "The 26 units at 50% AMI are one income tier of the 245."
+  },
+  {
+   "id": "new-carrollton-affordable-phase-4-cr-115-2025",
+   "affordable": 102,
+   "of": null,
+   "over": false,
+   "earlier_records_state": [],
+   "note": ""
+  },
+  {
+   "id": "new-carrollton-affordable-phase-1-cr-028-2025",
+   "affordable": 112,
+   "of": null,
+   "over": false,
+   "earlier_records_state": [],
+   "note": ""
+  },
+  {
+   "id": "new-carrollton-affordable-phase-2-cr-030-2025",
+   "affordable": 102,
+   "of": null,
+   "over": false,
+   "earlier_records_state": [],
+   "note": ""
+  },
+  {
+   "id": "penn-place-i-cr-036-2025",
+   "affordable": 168,
+   "of": null,
+   "over": false,
+   "earlier_records_state": [],
+   "note": ""
+  },
+  {
+   "id": "national-view-cr-097-2024",
+   "affordable": null,
+   "of": null,
+   "over": false,
+   "earlier_records_state": [],
+   "note": "No record read states an affordable-home count."
+  },
+  {
+   "id": "highlands-senior-apartments-cr-077-2024",
+   "affordable": 137,
+   "of": null,
+   "over": false,
+   "earlier_records_state": [
+    175
+   ],
+   "note": "The adopted resolution says 137. A fiscal note says 175, in a sentence repeated word for word in another deal's note."
+  },
+  {
+   "id": "new-carrollton-affordable-phase-3-9-cr-073-2024",
+   "affordable": 50,
+   "of": null,
+   "over": false,
+   "earlier_records_state": [
+    175
+   ],
+   "note": "The adopted resolution says 50. The fiscal note's 175 is the same repeated sentence."
+  },
+  {
+   "id": "bowie-commons-apartments-cr-034-2024",
+   "affordable": 36,
+   "of": null,
+   "over": false,
+   "earlier_records_state": [],
+   "note": ""
+  },
+  {
+   "id": "cassidy-apartments-cr-020-2024",
+   "affordable": 175,
+   "of": null,
+   "over": false,
+   "earlier_records_state": [],
+   "note": "175 is correct here: Cassidy's own resolution states it."
+  },
+  {
+   "id": "promise-cr-105-2023",
+   "affordable": 100,
+   "of": null,
+   "over": true,
+   "earlier_records_state": [],
+   "note": "The record says \"over 100\"."
+  },
+  {
+   "id": "flats-at-college-park-apartments-cr-042-2023",
+   "affordable": 317,
+   "of": null,
+   "over": false,
+   "earlier_records_state": [],
+   "note": ""
+  },
+  {
+   "id": "queens-park-plaza-apartments-cr-048-2023",
+   "affordable": 57,
+   "of": 94,
+   "over": false,
+   "earlier_records_state": [],
+   "note": "57 of the 94 units are restricted; 94 is the building."
+  },
+  {
+   "id": "hamlet-woods-apartments-cr-036-2023",
+   "affordable": 59,
+   "of": null,
+   "over": false,
+   "earlier_records_state": [],
+   "note": "Written \"fifty nine (59) units of new affordable housing\"."
+  },
+  {
+   "id": "210-on-the-park-apartments-cr-043-2023",
+   "affordable": 121,
+   "of": null,
+   "over": false,
+   "earlier_records_state": [
+    128
+   ],
+   "note": "Records differ: the staff report says 128 of 158; the adopted resolution says 121. 158 is the building."
+  },
+  {
+   "id": "addison-park-apartments-cr-034-2023",
+   "affordable": 293,
+   "of": null,
+   "over": false,
+   "earlier_records_state": [],
+   "note": ""
+  },
+  {
+   "id": "cottage-city-towers-apartments-cr-041-2023",
+   "affordable": 100,
+   "of": null,
+   "over": false,
+   "earlier_records_state": [],
+   "note": ""
+  },
+  {
+   "id": "park-place-at-addison-road-apartments-cr-044-2023",
+   "affordable": 193,
+   "of": null,
+   "over": false,
+   "earlier_records_state": [],
+   "note": ""
+  }
+ ]
+}

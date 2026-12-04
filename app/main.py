@@ -86,7 +86,7 @@ def robots():
 
 
 # Shown by /api/health with Cloud Run's revision name, so anyone can check which build is live.
-APP_VERSION = "1.2.2 (2026-11-29)"
+APP_VERSION = "1.3.0 (2026-12-04)"
 
 
 # Cloud Run reserves paths ending in "z" (such as /healthz), so the health check is /api/health.

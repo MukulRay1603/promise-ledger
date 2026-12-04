@@ -290,7 +290,7 @@ The app's samples remain fictional.
 **Fairness.** A wrong "differs" could embarrass a developer or a staff member in public. So labels stay neutral ("wording differs", "not located", "flagged for human review"), clean deals say so plainly, and a person decides every item.
 
 **Privacy**
-- Only redacted page text reaches the model. The redactor (`redact()` in `app/ai.py`) removes:
+- Page text is redacted before the model reads it (scanned pages are sent as images, so this applies to text pages only). The redactor (`redact()` in `app/ai.py`) removes:
   - Social Security numbers, emails and phone numbers, anywhere.
   - Names of private people where the page labels them: "Tenant:", "Co-tenant:", "Resident:", "Occupant:", "Lessee:", "Head of household:", "Household member 2:", "Co-applicant:", "Spouse:", "Dependent:", "Emergency contact:". "Applicant:" is usually the developer in a deal record, so that name is removed only on a household form (a page that also has household size, date of birth or similar fields).
   - Rows of a rent roll that has a tenant column: the name after the unit number, whether the row is on one line or one cell per line.

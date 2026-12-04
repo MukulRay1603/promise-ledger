@@ -26,7 +26,7 @@ class Summaries(unittest.TestCase):
         s = county_ask._summary_records(BOARD, agreements)
         text = " ".join(r["quote"] for r in s.values())
         self.assertIn("No wording found for remedies in 1 of 2 agreements read: Beta Homes.", text)
-        self.assertIn("Stated terms that run out by 2040: 1 of 2: Beta Homes (about 2038).", text)
+        self.assertIn("Stated terms that run out by 2040: 1 of 2 agreements that state a term: Beta Homes (about 2038).", text)
         self.assertIn("across 2 agreements that state a count: 150.", text)
         self.assertIn("affordable homes stated: 100", agreements["A1"]["quote"])
 
@@ -119,9 +119,9 @@ class RealQuestions(unittest.TestCase):
     def test_a_window_of_years_counts_from_today(self):
         from datetime import date
         y = date.today().year
-        self.assertIn(f"run out by {y + 5}: none of 2. The soonest stated end is Beta Homes (about 2038)",
+        self.assertIn(f"run out by {y + 5}: none of 2 agreements that state a term. The soonest stated end is Beta Homes (about 2038)",
                       self.text("Which agreements expire in the next five years?"))
-        self.assertIn("by 2040: 1 of 2: Beta Homes", self.text("Which terms end by 2040?"))
+        self.assertIn("by 2040: 1 of 2 agreements that state a term: Beta Homes", self.text("Which terms end by 2040?"))
         self.assertIn("by 2037: none", self.text("Any terms that run out before 2038?"))
 
     def test_most_and_fewest_homes(self):

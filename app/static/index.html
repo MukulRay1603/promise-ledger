@@ -609,7 +609,7 @@
           <li>No quote on the page, no claim</li>
           <li>Stages from rules, not the model</li>
           <li>Neutral labels, no legal findings</li>
-          <li>Only redacted text reaches the model</li>
+          <li>Contact details removed before the model reads</li>
           <li>Demo uploads deleted in 24 hours</li>
         </ul>
         <p class="rm-foot">Stack: Python, FastAPI, pypdf, Gemini with structured output, Firestore, Cloud Storage, Cloud Run.</p>
@@ -624,18 +624,18 @@
           <li><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="g-track" cx="60" cy="60" r="50"/><circle class="g-fill" cx="60" cy="60" r="50" style="--p:1"/></svg><b>100%</b><span>correct page</span></li>
           <li class="g-plain"><b>0</b><span>wrong “signed” or “delivered”</span></li>
           <li class="g-plain"><b>$0.003</b><span>per sample PDF</span></li>
-          <li class="g-plain"><b>258</b><span>automated tests</span></li>
+          <li class="g-plain"><b>519</b><span>automated tests</span></li>
         </ul>
         <div class="split">
           <p><b>What it is.</b> 3 made-up deals, 11 PDFs, 53 hand-labeled claims. The rules were tuned on this set.</p>
-          <p class="split-warn"><b>Not yet.</b> Held-out records, real public records, scans, time saved for real staff.</p>
+          <p class="split-warn"><b>Not yet.</b> Time saved, measured with real housing staff. Unseen records and the 21 real county agreements are tested separately (see the County page).</p>
         </div>
       </div>
 
       <!-- What's next -->
       <div class="rm-panel" role="tabpanel" id="rmp-next" aria-labelledby="rmt-next" tabindex="0" hidden>
         <h2 class="rm-title">Built today, and where it goes next</h2>
-        <p class="rm-count"><b>36</b> features live today · <b>494</b> automated tests · <b>1</b> more by the Dec 2 final · <b>4</b> after</p>
+        <p class="rm-count"><b>36</b> features live today · <b>519</b> automated tests · <b>5</b> next</p>
         <h3 class="rm-sub"><span class="rm-dot now" aria-hidden="true"></span>Live today</h3>
         <div class="rm-groups">
           <section class="rm-group g1" aria-labelledby="rmg-1">
@@ -656,7 +656,7 @@
           </section>
           <section class="rm-group g5" aria-labelledby="rmg-5">
             <h3 id="rmg-5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Trust and reliability<span class="rm-n">4</span></h3>
-            <ul><li>Redaction, injection guard, sandboxed PDFs</li><li>Tested on unseen and planted-attack records</li><li>Runs without a key; about $0.002 per PDF</li><li>Self-healing: retries, restores, offline</li></ul>
+            <ul><li>Redaction, injection guard, sandboxed PDFs</li><li>Tested on unseen and planted-attack records</li><li>Runs without a key; about $0.003 per short PDF</li><li>Self-healing: retries, restores, offline</li></ul>
           </section>
           <section class="rm-group g6" aria-labelledby="rmg-6">
             <h3 id="rmg-6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Access<span class="rm-n">3</span></h3>
@@ -664,13 +664,9 @@
           </section>
         </div>
         <div class="rm-next">
-          <section class="rm-card next" aria-labelledby="rmn-1">
-            <h3 id="rmn-1"><span class="rm-dot dec" aria-hidden="true"></span>By the Dec 2 final</h3>
-            <ul><li>Feedback and a timed task with housing staff and residents (<a href="#/test">help us test</a>)</li></ul>
-          </section>
           <section class="rm-card later" aria-labelledby="rmn-2">
-            <h3 id="rmn-2"><span class="rm-dot later" aria-hidden="true"></span>After</h3>
-            <ul><li>Follow-up letters once a request is answered</li><li>Spanish and other languages</li><li>Reads handwriting on scans</li><li>More counties; cross-checks with HUD&rsquo;s tax-credit data</li></ul>
+            <h3 id="rmn-2"><span class="rm-dot later" aria-hidden="true"></span>Next</h3>
+            <ul><li>A timed task with housing staff and residents (<a href="#/test">help us test</a>)</li><li>Follow-up letters once a request is answered</li><li>Spanish and other languages</li><li>Reads handwriting on scans</li><li>More counties; cross-checks with HUD&rsquo;s tax-credit data</li></ul>
           </section>
         </div>
         <p class="rm-foot">Every assistant keeps the same rule: it answers only from checked quotes, shows the page, and a person approves anything it sends or saves. Details are in the <a href="https://github.com/MukulRay1603/promise-ledger/blob/main/docs/GUIDE.md" target="_blank" rel="noopener">full guide<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>

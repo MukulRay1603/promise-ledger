@@ -79,7 +79,9 @@ def _summary_records(board: dict, agreements: dict[str, dict]) -> dict[str, dict
         lines.append(f"Wording found for {label} in {len(yes)} of {n} agreements read: {names(yes)}.")
         lines.append(f"No wording found for {label} in {len(no)} of {n} agreements read: {names(no)}.")
     soon = sorted((r for r in read if r.get("term_end") and r["term_end"] < "2041-01-01"), key=lambda r: r["term_end"])
-    lines.append(f"Stated terms that run out by 2040: {len(soon)} of {n}: " + ("; ".join(f"{r['name']} (about {r['term_end'][:4]})" for r in soon) or "none") + ".")
+    # Out of the agreements that state a term, as the County page's tile counts them.
+    with_term = sum(1 for r in read if r.get("term_end"))
+    lines.append(f"Stated terms that run out by 2040: {len(soon)} of {with_term} agreements that state a term: " + ("; ".join(f"{r['name']} (about {r['term_end'][:4]})" for r in soon) or "none") + ".")
     blanks = [r for r in read if r.get("template_text")]
     lines.append(f"Approved text still holding template blanks in {len(blanks)} of {n} agreements: {names(blanks)}.")
     lines.append(f"Agreements: {n}, from {sum(r['records_read'] for r in read)} council records and "
@@ -136,7 +138,7 @@ def _county_ok(board: dict):
             for i in named:  # a name can hold numbers ("210 on the Park", "Phase 1")
                 rest = rest.replace(names[i], " ")
             rest = ask._PAGE_REF.sub(" ", ask._ISO_DATE.sub(" ", ask._DATE_WORDS.sub(" ", rest)))
-            # The agreement's own lines, and summary lines that name it ("terms that run out by 2040: 2 of 21: ...").
+            # The agreement's own lines, and summary lines that name it ("terms that run out by 2040: 2 of 20 agreements that state a term: ...").
             own = " ".join(ask._clean(f"{c.get('quote') or ''}") for c in cited if c.get("deal_id") in named
                            or (c["id"].startswith("S") and any(names[i] in c["quote"].lower() for i in named)))
             own = ask._DATE_WORDS.sub(" ", ask._ISO_DATE.sub(" ", own))
@@ -306,9 +308,9 @@ def _term_window(question: str, board: dict) -> dict | None:
     hits = [r for r in stated if r["term_end"] < f"{year + 1}-01-01"]
     head = f"Stated terms that run out by {year}: "
     if hits:
-        return _line(head + f"{len(hits)} of {len(read)}: " + "; ".join(f"{r['name']} (about {r['term_end'][:4]})" for r in hits) + ".")
+        return _line(head + f"{len(hits)} of {len(stated)} agreements that state a term: " + "; ".join(f"{r['name']} (about {r['term_end'][:4]})" for r in hits) + ".")
     soonest = f" The soonest stated end is {stated[0]['name']} (about {stated[0]['term_end'][:4]})." if stated else ""
-    return _line(head + f"none of {len(read)}.{soonest}")
+    return _line(head + f"none of {len(stated)} agreements that state a term.{soonest}")
 
 
 _ASKS_NO_TERM = re.compile(r"\b(which|what|list|how many|any)\b[^?]*\b(no|without|missing|lack\w*|unstated)\b[^?]*"
